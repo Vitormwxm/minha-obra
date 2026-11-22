@@ -3,7 +3,7 @@ import test from 'node:test';
 import {
   newOperationKey, newTemporaryPassword, normalizedUsername, OperationKey,
   passwordProblem, validUsername,
-} from '../src/app/security-input.ts';
+} from '../src/app/core/security-input.ts';
 
 test('new passwords allow eight or more characters and respect the BCrypt limit', () => {
   assert.equal(passwordProblem('01234567'), null);

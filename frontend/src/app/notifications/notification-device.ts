@@ -1,6 +1,6 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { AccountsApi, apiMessage } from './accounts-api';
-import { AuthSession } from './accounts.models';
+import { AccountsApi, apiMessage } from '../core/accounts-api';
+import { AuthSession } from '../core/accounts.models';
 
 interface NativeNotifications {
   postMessage(message: string): void;

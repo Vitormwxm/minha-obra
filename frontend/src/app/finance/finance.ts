@@ -1,9 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, DestroyRef, effect, ElementRef, inject, input, OnInit, output, signal, untracked } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { AccountsApi, apiMessage } from './accounts-api';
-import type { FinanceRoute, FinanceView, NavigationMode } from './app-route';
-import { BuilderProjection } from './builder-projection';
+import { AccountsApi, apiMessage } from '../core/accounts-api';
+import type { FinanceRoute, FinanceView, NavigationMode } from '../app-route';
+import { BuilderProjection } from './builder-projection/builder-projection';
 import { builderPaymentLabels } from './builder-payment';
 import {
   BuilderPaymentCategory, FinanceApi, FinanceSnapshot, FinancingDraft, LedgerMonth, MonthDraft, Payment, PaymentKind,
@@ -13,10 +13,10 @@ import { monthsInclusive, parseBrl, parsePercent, validDate, validMonth } from '
 import { previousWithPayments, shiftDate, Trend, trend } from './finance-summary';
 import { MoneyInput } from './money-input';
 import { loadAssumptions, saveAssumptions } from './projection-assumptions';
-import { ProjectionChart } from './projection-chart';
-import { PaymentHistoryChart } from './payment-history-chart';
-import type { ProjectionReport } from './projection-pdf';
-import { OperationKey } from './security-input';
+import { ProjectionChart } from './charts/projection-chart';
+import { PaymentHistoryChart } from './charts/payment-history-chart';
+import type { ProjectionReport } from './pdf/projection-pdf';
+import { OperationKey } from '../core/security-input';
 
 const MIN_TR_DATE = '1991-02-01';
 const TR_MAX_DAYS = 32;
@@ -270,7 +270,7 @@ export class Finance implements OnInit {
     if (!report || !this.canDownloadProjection) return;
 
     await this.runAction('Não foi possível baixar o PDF. Tente novamente.', async () => {
-      const { createProjectionPdf } = await import('./projection-pdf');
+      const { createProjectionPdf } = await import('./pdf/projection-pdf');
       createProjectionPdf(report, this.dateToday()).save('minha-obra-projecao.pdf');
     });
   }

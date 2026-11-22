@@ -1,17 +1,17 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, inject, input, OnInit, output, signal } from '@angular/core';
-import { AccountsApi, apiMessage } from './accounts-api';
+import { AccountsApi, apiMessage } from '../core/accounts-api';
 import { DeletionApi, DeletionState } from './deletion-api';
-import { FinanceApi } from './finance-api';
-import { downloadFinanceCsv } from './finance-csv';
-import { OperationKey } from './security-input';
+import { FinanceApi } from '../finance/finance-api';
+import { downloadFinanceCsv } from '../finance/finance-csv';
+import { OperationKey } from '../core/security-input';
 
 @Component({
   selector: 'app-account-deletion',
   imports: [DatePipe],
   templateUrl: './account-deletion.html',
-  styleUrl: './deletion.css',
+  styleUrl: './account-panel.css',
 })
 export class AccountDeletion implements OnInit {
   private readonly api = inject(DeletionApi);

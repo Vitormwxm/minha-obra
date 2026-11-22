@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, computed, inject, OnInit, output, signal } from '@angular/core';
-import type { FinanceRoute } from './app-route';
-import { FinanceApi, FinanceSnapshot, TrOrigin } from './finance-api';
-import { nextDue } from './finance-summary';
+import type { FinanceRoute } from '../../app-route';
+import { FinanceApi, FinanceSnapshot, TrOrigin } from '../finance-api';
+import { nextDue } from '../finance-summary';
 
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const monthName = new Intl.DateTimeFormat('pt-BR', { year: 'numeric', month: 'long', timeZone: 'UTC' });

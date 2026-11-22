@@ -1,7 +1,7 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { AccountsApi } from './accounts-api';
+import { AccountsApi } from '../core/accounts-api';
 
 export interface DeletionRequest {
   id: string;

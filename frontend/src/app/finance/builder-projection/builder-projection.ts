@@ -1,9 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { AccountsApi, apiMessage } from './accounts-api';
-import { parseBrl, parsePercent, validMonth } from './finance-input';
-import { MoneyInput } from './money-input';
+import { AccountsApi, apiMessage } from '../../core/accounts-api';
+import { parseBrl, parsePercent, validMonth } from '../finance-input';
+import { MoneyInput } from '../money-input';
 
 type InccVariant = 'M' | 'DI' | '10';
 type IndexStatus = 'FIXED' | 'PENDING' | 'PROJECTED';

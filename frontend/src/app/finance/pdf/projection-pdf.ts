@@ -1,5 +1,5 @@
 import { jsPDF } from 'jspdf';
-import type { FinanceProjection, Financing, ProjectionAssumptions, ProjectionRow } from './finance-api';
+import type { FinanceProjection, Financing, ProjectionAssumptions, ProjectionRow } from '../finance-api';
 
 export interface ProjectionReport extends FinanceProjection {
   financing: Financing;

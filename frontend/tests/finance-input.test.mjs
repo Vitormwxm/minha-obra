@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { parseBrl, parsePercent, validDate, validMonth } from '../src/app/finance-input.ts';
+import { parseBrl, parsePercent, validDate, validMonth } from '../src/app/finance/finance-input.ts';
 
 test('BRL text yields integer cents without rounding or treating empty as zero', () => {
   assert.equal(parseBrl(' R$ 1.234,56 '), 123456);

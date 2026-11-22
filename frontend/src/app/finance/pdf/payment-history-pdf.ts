@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf';
-import { builderPaymentBreakdown, paymentHistorySeries } from './builder-payment';
-import type { LedgerMonth } from './finance-api';
+import { builderPaymentBreakdown, paymentHistorySeries } from '../builder-payment';
+import type { LedgerMonth } from '../finance-api';
 
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const caixaColor = '#087f72';

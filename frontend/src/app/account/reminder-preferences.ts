@@ -2,9 +2,9 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, inject, input, OnInit, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { AccountsApi, apiMessage } from './accounts-api';
-import { NotificationDeviceControls } from './notification-device-controls';
-import { OperationKey } from './security-input';
+import { AccountsApi, apiMessage } from '../core/accounts-api';
+import { NotificationDeviceControls } from '../notifications/notification-device-controls';
+import { OperationKey } from '../core/security-input';
 
 interface Preferences {
   version: number;
@@ -22,7 +22,7 @@ interface Preferences {
   selector: 'app-reminder-preferences',
   imports: [ReactiveFormsModule, NotificationDeviceControls],
   templateUrl: './reminder-preferences.html',
-  styleUrl: './deletion.css',
+  styleUrl: './account-panel.css',
 })
 export class ReminderPreferences implements OnInit {
   private readonly http = inject(HttpClient);

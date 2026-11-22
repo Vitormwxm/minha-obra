@@ -1,9 +1,9 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, ElementRef, inject, input, OnDestroy, OnInit, output, signal, viewChild } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AccountsApi, apiMessage } from './accounts-api';
-import { Account, AccountPage } from './accounts.models';
-import { newTemporaryPassword, OperationKey, passwordProblem, passwordValidator } from './security-input';
+import { AccountsApi, apiMessage } from '../core/accounts-api';
+import { Account, AccountPage } from '../core/accounts.models';
+import { newTemporaryPassword, OperationKey, passwordProblem, passwordValidator } from '../core/security-input';
 
 type AccountAction = 'approve' | 'reject' | 'reset' | 'block' | 'unblock';
 type AccountDialog = { kind: AccountAction; account: Account };

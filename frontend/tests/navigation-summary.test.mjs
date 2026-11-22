@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { accessHash, parseAccessHash, parseWorkspaceHash, workspaceHash } from '../src/app/app-route.ts';
-import { formatBrlInput } from '../src/app/finance-input.ts';
-import { nextDue, previousWithPayments, shiftDate, trend } from '../src/app/finance-summary.ts';
-import { clearSavedAssumptions, loadAssumptions, saveAssumptions } from '../src/app/projection-assumptions.ts';
+import { formatBrlInput } from '../src/app/finance/finance-input.ts';
+import { nextDue, previousWithPayments, shiftDate, trend } from '../src/app/finance/finance-summary.ts';
+import { clearSavedAssumptions, loadAssumptions, saveAssumptions } from '../src/app/finance/projection-assumptions.ts';
 
 test('workspace hashes round-trip, including finance screens and edited months', () => {
   const routes = [

@@ -2,11 +2,11 @@ import { HttpClient } from '@angular/common/http';
 import { Component, ElementRef, inject, output, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { firstValueFrom } from 'rxjs';
-import { apiMessage } from './accounts-api';
-import type { FinanceProjection } from './finance-api';
-import { monthsInclusive, parseBrl, parsePercent, validMonth } from './finance-input';
-import { MoneyInput } from './money-input';
-import { ProjectionChart } from './projection-chart';
+import { apiMessage } from '../../core/accounts-api';
+import type { FinanceProjection } from '../../finance/finance-api';
+import { monthsInclusive, parseBrl, parsePercent, validMonth } from '../../finance/finance-input';
+import { MoneyInput } from '../../finance/money-input';
+import { ProjectionChart } from '../../finance/charts/projection-chart';
 
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 const monthFormatter = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' });

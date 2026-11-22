@@ -1,5 +1,5 @@
 import { Component, computed, input } from '@angular/core';
-import type { ProjectionRow } from './finance-api';
+import type { ProjectionRow } from '../finance-api';
 
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 

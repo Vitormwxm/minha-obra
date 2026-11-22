@@ -1,23 +1,23 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AccountsApi, apiMessage } from './accounts-api';
+import { AccountsApi, apiMessage } from './core/accounts-api';
 import {
   AccessPage, accessHash, FinanceRoute, NavigationMode, parseAccessHash, parseWorkspaceHash, WorkspacePage, WorkspaceRoute, workspaceHash,
 } from './app-route';
-import { ApiFailure, AuthSession, MfaSetup } from './accounts.models';
-import { AccountDeletion } from './account-deletion';
-import { AdminAccounts } from './admin-accounts';
-import { AdminDeletions } from './admin-deletions';
-import { Finance } from './finance';
-import { HomeArt } from './home-art';
-import { NotificationDevice } from './notification-device';
-import { NotificationDeviceControls } from './notification-device-controls';
-import { clearSavedAssumptions } from './projection-assumptions';
-import { FinanceOverview } from './finance-overview';
-import { PublicProjection } from './public-projection';
-import { ReminderPreferences } from './reminder-preferences';
-import { normalizedUsername, OperationKey, passwordProblem, passwordValidator, validUsername } from './security-input';
+import { ApiFailure, AuthSession, MfaSetup } from './core/accounts.models';
+import { AccountDeletion } from './account/account-deletion';
+import { AdminAccounts } from './admin/admin-accounts';
+import { AdminDeletions } from './admin/admin-deletions';
+import { Finance } from './finance/finance';
+import { HomeArt } from './access/home-art';
+import { NotificationDevice } from './notifications/notification-device';
+import { NotificationDeviceControls } from './notifications/notification-device-controls';
+import { clearSavedAssumptions } from './finance/projection-assumptions';
+import { FinanceOverview } from './finance/overview/finance-overview';
+import { PublicProjection } from './access/public-projection/public-projection';
+import { ReminderPreferences } from './account/reminder-preferences';
+import { normalizedUsername, OperationKey, passwordProblem, passwordValidator, validUsername } from './core/security-input';
 
 
 @Component({

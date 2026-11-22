@@ -1,6 +1,6 @@
 import { Component, computed, input, signal } from '@angular/core';
-import { builderPaymentBreakdown, paymentHistorySeries } from './builder-payment';
-import type { LedgerMonth } from './finance-api';
+import { builderPaymentBreakdown, paymentHistorySeries } from '../builder-payment';
+import type { LedgerMonth } from '../finance-api';
 
 type PaymentFilter = 'all' | 'caixa' | 'builder';
 
@@ -80,7 +80,7 @@ export class PaymentHistoryChart {
     this.downloadError.set('');
     this.downloading.set(true);
     try {
-      const { createPaymentHistoryPdf } = await import('./payment-history-pdf');
+      const { createPaymentHistoryPdf } = await import('../pdf/payment-history-pdf');
       const pdf = createPaymentHistoryPdf(months, totals);
       if (android) {
         android.postMessage(pdf.output('datauristring').split(',')[1]);

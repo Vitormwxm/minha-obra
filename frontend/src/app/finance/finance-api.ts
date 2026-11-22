@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { firstValueFrom } from 'rxjs';
-import { AccountsApi } from './accounts-api';
+import { AccountsApi } from '../core/accounts-api';
 
 export type PaymentKind = 'CAIXA' | 'CONSTRUTORA';
 export type BuilderPaymentCategory = 'MONTHLY' | 'INTERCALARY' | 'DOWN_PAYMENT' | 'UNCLASSIFIED';

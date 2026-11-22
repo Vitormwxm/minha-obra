@@ -1,15 +1,15 @@
 import { DatePipe } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Component, DestroyRef, ElementRef, inject, OnInit, output, signal } from '@angular/core';
-import { AccountsApi, apiMessage } from './accounts-api';
-import { DeletionApi, DeletionPage, PendingDeletion } from './deletion-api';
-import { OperationKey } from './security-input';
+import { AccountsApi, apiMessage } from '../core/accounts-api';
+import { DeletionApi, DeletionPage, PendingDeletion } from '../account/deletion-api';
+import { OperationKey } from '../core/security-input';
 
 @Component({
   selector: 'app-admin-deletions',
   imports: [DatePipe],
   templateUrl: './admin-deletions.html',
-  styleUrl: './deletion.css',
+  styleUrl: '../account/account-panel.css',
 })
 export class AdminDeletions implements OnInit {
   private readonly api = inject(DeletionApi);
