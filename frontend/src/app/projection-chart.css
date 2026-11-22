@@ -8,7 +8,7 @@ figure {
   padding: clamp(12px, 2.5vw, 20px);
   border: 1px solid var(--border);
   border-radius: 12px;
-  background: #f7faf7;
+  background: var(--canvas);
 }
 
 h3 {
@@ -21,7 +21,7 @@ figcaption p,
 .projection-chart-hint {
   margin: 0 0 12px;
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.7;
 }
 
@@ -65,7 +65,7 @@ figcaption p,
 .projection-chart-amount small,
 time {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
 }
 
 .projection-chart-track {
@@ -80,7 +80,7 @@ time {
   width: 42%;
   max-width: 44px;
   border-radius: 6px 6px 0 0;
-  background: #087f72;
+  background: var(--green);
 }
 
 .projection-bar--minimum {

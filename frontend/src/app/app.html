@@ -183,16 +183,17 @@
           <div class="workspace-actions"><button class="secondary-button" type="button" (click)="showWorkspacePage('deletions')" [disabled]="workspaceBusy()">Pedidos de exclusão</button></div>
           <app-admin-accounts [currentUser]="current.user" (expired)="sessionExpired()" (processing)="workspaceBusy.set($event)" />
         } @else if (page() === 'deletions' && current.user.role === 'ADMIN') {
-          <div class="workspace-actions"><button class="text-button" type="button" (click)="showWorkspacePage('accounts')" [disabled]="workspaceBusy()">Voltar para Pessoas e acessos</button></div>
+          <div class="workspace-actions"><button class="text-button" type="button" (click)="showWorkspacePage('accounts', 'back')" [disabled]="workspaceBusy()">Voltar para Pessoas e acessos</button></div>
           <app-admin-deletions (expired)="sessionExpired()" (processing)="workspaceBusy.set($event)" />
         } @else if (page() === 'deletion' && current.user.role === 'USER') {
-          <div class="workspace-actions"><button class="text-button" type="button" (click)="showWorkspacePage('profile')" [disabled]="workspaceBusy()">Voltar à conta</button></div>
+          <div class="workspace-actions"><button class="text-button" type="button" (click)="showWorkspacePage('profile', 'back')" [disabled]="workspaceBusy()">Voltar à conta</button></div>
           <app-account-deletion [webDownloads]="!isAndroidApp" (expired)="sessionExpired()" (processing)="workspaceBusy.set($event)" />
         } @else if (page() === 'reminders' && current.user.role === 'USER') {
-          <div class="workspace-actions"><button class="text-button" type="button" (click)="showWorkspacePage('profile')" [disabled]="workspaceBusy()">Voltar à conta</button></div>
+          <div class="workspace-actions"><button class="text-button" type="button" (click)="showWorkspacePage('profile', 'back')" [disabled]="workspaceBusy()">Voltar à conta</button></div>
           <app-reminder-preferences [android]="isAndroidApp" (expired)="sessionExpired()" (processing)="workspaceBusy.set($event)" />
         } @else if (page() === 'finance' && current.stage === 'AUTHENTICATED') {
-          <app-finance (expired)="sessionExpired()" (processing)="workspaceBusy.set($event)" />
+          <app-finance [route]="financeRoute()" [owner]="current.user.id" (navigate)="navigate({ page: 'finance', finance: $event.route }, $event.mode)"
+            (expired)="sessionExpired()" (processing)="workspaceBusy.set($event)" />
         } @else if (page() === 'profile') {
           <section class="account-settings" aria-labelledby="account-title">
               <div class="flow-heading"><h1 id="account-title" tabindex="-1">Minha conta</h1><p>{{ current.user.displayName }} · {{ current.user.username }}</p></div>
@@ -207,10 +208,7 @@
         } @else {
           <section class="overview" aria-labelledby="overview-title">
             <div class="overview-heading"><h1 id="overview-title" tabindex="-1">Olá, {{ current.user.displayName }}.</h1></div>
-            <article class="feature-card finance-feature">
-              <div><h2>Acompanhe sua obra</h2><p>Veja seus pagamentos, o saldo liberado e a projeção até a entrega.</p></div>
-              <button class="primary-button" type="button" (click)="showWorkspacePage('finance')">Abrir minha obra</button>
-            </article>
+            <app-finance-overview (open)="navigate({ page: 'finance', finance: $event })" (expired)="sessionExpired()" />
             @if (current.user.role === 'ADMIN') {
               <article class="feature-card admin-feature">
                 <div><h2>Pessoas e acessos</h2><p>Analise novos pedidos e gerencie as contas.</p></div>

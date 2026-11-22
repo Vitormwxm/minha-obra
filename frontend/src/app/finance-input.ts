@@ -29,3 +29,10 @@ export function validDate(value: string): boolean {
   const date = new Date(value + 'T00:00:00Z');
   return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === value;
 }
+
+const moneyText = new Intl.NumberFormat('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+/** Canonical text for a money field, e.g. 123456 cents → "1.234,56". */
+export function formatBrlInput(cents: number): string {
+  return moneyText.format(cents / 100);
+}

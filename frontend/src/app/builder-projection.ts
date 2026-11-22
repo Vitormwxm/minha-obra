@@ -3,6 +3,7 @@ import { Component, ElementRef, inject, input, OnInit, output, signal } from '@a
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { AccountsApi, apiMessage } from './accounts-api';
 import { parseBrl, parsePercent, validMonth } from './finance-input';
+import { MoneyInput } from './money-input';
 
 type InccVariant = 'M' | 'DI' | '10';
 type IndexStatus = 'FIXED' | 'PENDING' | 'PROJECTED';
@@ -32,7 +33,7 @@ const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: '
 
 @Component({
   selector: 'app-builder-projection',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, MoneyInput],
   templateUrl: './builder-projection.html',
   styleUrl: './builder-projection.css',
 })

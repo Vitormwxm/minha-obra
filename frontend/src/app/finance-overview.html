@@ -1,0 +1,74 @@
+<article class="overview-card" aria-labelledby="overview-finance-title" [attr.aria-busy]="loading()">
+  <div class="overview-top">
+    <div>
+      <h2 id="overview-finance-title">Acompanhe sua obra</h2>
+      @if (loading()) {
+        <p role="status">Carregando o resumo…</p>
+      } @else if (failed()) {
+        <p>Não foi possível carregar o resumo agora. Abra sua obra para ver os detalhes.</p>
+      } @else if (!snapshot()?.financing) {
+        <p>Cadastre o financiamento CAIXA para acompanhar os pagamentos e projetar os próximos meses.</p>
+      } @else {
+        <p>Resumo dos pagamentos registrados até agora.</p>
+      }
+    </div>
+    <div class="overview-actions">
+      @if (!loading() && !failed() && !snapshot()?.financing) {
+        <button class="primary-button" type="button" (click)="open.emit({ view: 'financing' })">Cadastrar financiamento</button>
+      } @else {
+        @if (snapshot()?.financing) {
+          <button class="secondary-button" type="button" (click)="open.emit({ view: 'month', month: null })">Novo lançamento</button>
+        }
+        <button class="primary-button" type="button" (click)="open.emit({ view: 'summary' })">Abrir minha obra</button>
+      }
+    </div>
+  </div>
+
+  @if (snapshot(); as data) {
+    @if (data.financing; as financing) {
+      <dl class="overview-stats">
+        <div [class.alert-stat]="due()?.overdue">
+          <dt>{{ due()?.overdue ? 'Vencimento em atraso' : 'Próximo vencimento' }}</dt>
+          @if (due(); as item) {
+            <dd>{{ dateLabel(item.date) }}</dd>
+            <dd class="stat-note">{{ item.kind === 'CAIXA' ? 'CAIXA' : 'Construtora' }} · {{ monthLabel(item.month) }}</dd>
+          } @else {
+            <dd>—</dd>
+            <dd class="stat-note">Nenhum vencimento em aberto informado.</dd>
+          }
+        </div>
+        <div>
+          <dt>Total pago no período</dt>
+          <dd>{{ amount(paidTotal()) }}</dd>
+          <dd class="stat-note">CAIXA e construtora, desde {{ monthLabel(financing.trackingStartMonth) }}</dd>
+        </div>
+        <div>
+          <dt>Saldo liberado</dt>
+          <dd>{{ amount(financing.releasedCents) }}</dd>
+          <dd class="stat-note">
+            <span class="progress" aria-hidden="true"><span [style.width.%]="releasedShare()"></span></span>
+            {{ percent(releasedShare()) }} de {{ amount(financing.financedCents) }}
+          </dd>
+        </div>
+        <div [class.alert-stat]="data.missingMonths.length">
+          <dt>Meses sem lançamento</dt>
+          <dd>{{ data.missingMonths.length }}</dd>
+          <dd class="stat-note">
+            @if (data.missingMonths.length) { A partir de {{ monthLabel(data.missingMonths[0]) }} }
+            @else { Histórico completo no período. }
+          </dd>
+        </div>
+        <div>
+          <dt>TR mais recente</dt>
+          @if (latestTr(); as tr) {
+            <dd>{{ percent(tr.rate) }}</dd>
+            <dd class="stat-note">{{ origins[tr.origin] }} · {{ monthLabel(tr.month) }}</dd>
+          } @else {
+            <dd>—</dd>
+            <dd class="stat-note">Consulte ou estime na simulação.</dd>
+          }
+        </div>
+      </dl>
+    }
+  }
+</article>

@@ -18,11 +18,11 @@
         <div class="form-grid">
           <div class="field">
             <label for="public-projection-released">Saldo atual liberado</label>
-            <input id="public-projection-released" formControlName="released" inputmode="decimal" maxlength="24" placeholder="R$ 0,00" />
+            <input appMoney id="public-projection-released" formControlName="released" inputmode="decimal" maxlength="24" placeholder="Ex.: 98.500,00" />
           </div>
           <div class="field">
             <label for="public-projection-financed">Valor final do financiamento</label>
-            <input id="public-projection-financed" formControlName="financed" inputmode="decimal" maxlength="24" placeholder="R$ 0,00" />
+            <input appMoney id="public-projection-financed" formControlName="financed" inputmode="decimal" maxlength="24" placeholder="Ex.: 240.000,00" />
           </div>
           <div class="field">
             <label for="public-projection-interest">Juros nominais anuais (%)</label>
@@ -34,11 +34,11 @@
           </div>
           <div class="field">
             <label for="public-projection-insurance">Seguro mensal</label>
-            <input id="public-projection-insurance" formControlName="insurance" inputmode="decimal" maxlength="24" placeholder="Opcional" />
+            <input appMoney id="public-projection-insurance" formControlName="insurance" inputmode="decimal" maxlength="24" placeholder="Opcional" />
           </div>
           <div class="field">
             <label for="public-projection-fees">Taxas mensais</label>
-            <input id="public-projection-fees" formControlName="fees" inputmode="decimal" maxlength="24" placeholder="Opcional" />
+            <input appMoney id="public-projection-fees" formControlName="fees" inputmode="decimal" maxlength="24" placeholder="Opcional" />
           </div>
           <div class="field">
             <label for="public-projection-start">Primeiro mês</label>

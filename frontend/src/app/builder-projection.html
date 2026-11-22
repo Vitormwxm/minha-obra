@@ -14,7 +14,7 @@
           @for (row of installments.controls; track row; let i = $index) {
             <div class="builder-row" [formGroupName]="i">
               <div class="field"><label [for]="'builder-month-' + i">Vencimento</label><input [id]="'builder-month-' + i" type="month" formControlName="month" [min]="startMonth()" [max]="deliveryMonth()" /></div>
-              <div class="field"><label [for]="'builder-base-' + i">Valor base</label><input [id]="'builder-base-' + i" formControlName="base" inputmode="decimal" maxlength="22" placeholder="R$ 0,00" /></div>
+              <div class="field"><label [for]="'builder-base-' + i">Valor base</label><input appMoney [id]="'builder-base-' + i" formControlName="base" inputmode="decimal" maxlength="22" placeholder="Ex.: 1.850,00" /></div>
               <label class="check-label"><input type="checkbox" formControlName="indexed" /> Indexada pelo INCC</label>
               <button type="button" class="text-button" (click)="removeInstallment(i)" [disabled]="installments.length <= 1" [attr.aria-label]="'Remover parcela ' + (i + 1)">Remover</button>
             </div>

@@ -5,6 +5,7 @@ import { firstValueFrom } from 'rxjs';
 import { apiMessage } from './accounts-api';
 import type { FinanceProjection } from './finance-api';
 import { monthsInclusive, parseBrl, parsePercent, validMonth } from './finance-input';
+import { MoneyInput } from './money-input';
 import { ProjectionChart } from './projection-chart';
 
 const currency = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
@@ -20,7 +21,7 @@ function currentMonth(): string {
 
 @Component({
   selector: 'app-public-projection',
-  imports: [ReactiveFormsModule, ProjectionChart],
+  imports: [ReactiveFormsModule, ProjectionChart, MoneyInput],
   templateUrl: './public-projection.html',
   styleUrl: './public-projection.css',
 })

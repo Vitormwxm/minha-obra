@@ -1,7 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, DestroyRef, ElementRef, inject, OnInit, output, signal } from '@angular/core';
+import { Component, computed, DestroyRef, effect, ElementRef, inject, input, OnInit, output, signal, untracked } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
 import { AccountsApi, apiMessage } from './accounts-api';
+import type { FinanceRoute, FinanceView, NavigationMode } from './app-route';
 import { BuilderProjection } from './builder-projection';
 import { builderPaymentLabels } from './builder-payment';
 import {
@@ -9,12 +10,13 @@ import {
   PaymentStatus, ProjectionAssumptions, TrOrigin,
 } from './finance-api';
 import { monthsInclusive, parseBrl, parsePercent, validDate, validMonth } from './finance-input';
+import { previousWithPayments, shiftDate, Trend, trend } from './finance-summary';
+import { MoneyInput } from './money-input';
+import { loadAssumptions, saveAssumptions } from './projection-assumptions';
 import { ProjectionChart } from './projection-chart';
 import { PaymentHistoryChart } from './payment-history-chart';
 import type { ProjectionReport } from './projection-pdf';
 import { OperationKey } from './security-input';
-
-type FinanceView = 'summary' | 'financing' | 'month' | 'projection' | 'builder-projection';
 
 const MIN_TR_DATE = '1991-02-01';
 const TR_MAX_DAYS = 32;
@@ -29,7 +31,7 @@ class InputProblem extends Error {
 
 @Component({
   selector: 'app-finance',
-  imports: [ReactiveFormsModule, ProjectionChart, PaymentHistoryChart, BuilderProjection],
+  imports: [ReactiveFormsModule, ProjectionChart, PaymentHistoryChart, BuilderProjection, MoneyInput],
   templateUrl: './finance.html',
   styleUrl: './finance.css',
 })
@@ -43,8 +45,15 @@ export class Finance implements OnInit {
   private readonly monthKey = new OperationKey();
   private readonly deleteKey = new OperationKey();
 
+  /** Screen requested by the address bar; the component prepares its forms when it changes. */
+  readonly route = input<FinanceRoute>({ view: 'summary' });
+  /** Account id that scopes the hypotheses remembered in this browser. */
+  readonly owner = input('');
+  readonly navigate = output<{ route: FinanceRoute; mode: NavigationMode }>();
   readonly expired = output<void>();
   readonly processing = output<boolean>();
+  readonly copiedFrom = signal<string | null>(null);
+  private pendingRoute: FinanceRoute | null = null;
   readonly view = signal<FinanceView>('summary');
   readonly snapshot = signal<FinanceSnapshot | null>(null);
   readonly loading = signal(false);
@@ -92,6 +101,13 @@ export class Finance implements OnInit {
   readonly officialTrForm = this.forms.group({ start: '', end: '' });
   readonly estimatedTrForm = this.forms.group({ month: '', balance: '', insurance: '', fees: '' });
 
+  constructor() {
+    effect(() => {
+      const route = this.route();
+      untracked(() => this.applyRoute(route));
+    });
+  }
+
   ngOnInit(): void { void this.reload(); }
 
   async reload(): Promise<void> {
@@ -107,9 +123,79 @@ export class Finance implements OnInit {
     } finally {
       this.loading.set(false);
     }
+    const pending = this.pendingRoute;
+    if (pending && this.snapshot()) this.applyRoute(pending);
   }
 
-  openFinancing(): void {
+  openFinancing(): void { this.go({ view: 'financing' }); }
+
+  openMonth(existing: LedgerMonth | null = null): void { this.go({ view: 'month', month: existing?.month ?? null }); }
+
+  openProjection(): void { this.go({ view: 'projection' }); }
+
+  openBuilderProjection(): void { this.go({ view: 'builder-projection' }); }
+
+  backToSummary(): void {
+    if (!this.busy()) this.go({ view: 'summary' }, 'back');
+  }
+
+  /** Latest earlier month with payments, offered as a starting point for a new entry. */
+  previousSource(): LedgerMonth | null {
+    if (this.editingMonth()) return null;
+    const month = this.monthForm.controls.month.value;
+    return validMonth(month) ? previousWithPayments(this.snapshot()?.months ?? [], month) : null;
+  }
+
+  copyPrevious(): void {
+    const source = this.previousSource();
+    const month = this.monthForm.controls.month.value;
+    if (!source || this.busy()) return;
+    this.payments.clear();
+    source.payments.slice(0, this.paymentLimit).forEach((payment) =>
+      this.payments.push(this.paymentForm({ ...payment, paidOn: shiftDate(payment.paidOn, month, this.today) })));
+    const values = this.monthForm.getRawValue();
+    this.monthForm.patchValue({
+      caixaDue: values.caixaDue || (source.caixaDueDate ? shiftDate(source.caixaDueDate, month, '2100-12-31') : ''),
+      builderDue: values.builderDue || (source.builderDueDate ? shiftDate(source.builderDueDate, month, '2100-12-31') : ''),
+    });
+    this.copiedFrom.set(source.month);
+    this.clearInputProblem();
+  }
+
+  trend(cents: number | null): Trend { return trend(cents); }
+
+  private go(route: FinanceRoute, mode: NavigationMode = 'push'): void {
+    this.navigate.emit({ route, mode });
+  }
+
+  private applyRoute(route: FinanceRoute): void {
+    const snapshot = this.snapshot();
+    if (!snapshot) {
+      this.pendingRoute = route;
+      return;
+    }
+    this.pendingRoute = null;
+    const sameMonth = (route.month ?? null) === (this.editingMonth()?.month ?? null);
+    if (route.view === this.view() && (route.view !== 'month' || sameMonth)) return;
+    if (route.view !== 'summary' && route.view !== 'financing' && !snapshot.financing) {
+      this.go({ view: 'summary' }, 'replace');
+      return;
+    }
+    switch (route.view) {
+      case 'financing': this.prepareFinancing(); break;
+      case 'projection': this.prepareProjection(); break;
+      case 'builder-projection': this.show('builder-projection'); break;
+      case 'month': {
+        const existing = route.month ? snapshot.months.find((row) => row.month === route.month) : null;
+        if (route.month && !existing) this.go({ view: 'summary' }, 'replace');
+        else this.prepareMonth(existing ?? null);
+        break;
+      }
+      default: this.show('summary');
+    }
+  }
+
+  private prepareFinancing(): void {
     const financing = this.snapshot()?.financing;
     this.financingForm.reset(financing ? {
       financed: this.inputAmount(financing.financedCents), released: this.inputAmount(financing.releasedCents),
@@ -119,10 +205,11 @@ export class Finance implements OnInit {
     this.show('financing');
   }
 
-  openMonth(existing: LedgerMonth | null = null): void {
+  private prepareMonth(existing: LedgerMonth | null): void {
     const snapshot = this.snapshot();
     if (!snapshot?.financing) return;
     this.editingMonth.set(existing);
+    this.copiedFrom.set(null);
     this.payments.clear();
     this.monthForm.reset({
       month: existing?.month ?? snapshot.missingMonths[0] ?? this.nextMonth(snapshot),
@@ -133,22 +220,16 @@ export class Finance implements OnInit {
     this.show('month');
   }
 
-  backToSummary(): void {
-    if (!this.busy()) this.show('summary');
-  }
-
-  openProjection(): void {
+  private prepareProjection(): void {
     const financing = this.snapshot()?.financing;
     if (financing) this.projectionForm.controls.openingBalance.setValue(this.inputAmount(financing.releasedCents));
+    const saved = this.owner() ? loadAssumptions(this.owner()) : null;
+    if (saved) this.projectionForm.patchValue(saved);
     const historical = this.snapshot()?.months.find(month => month.month === this.recentTr()?.month);
     this.officialTrForm.reset({ start: historical?.trPeriodStart ?? '', end: historical?.trPeriodEnd ?? '' });
     this.selectTrMonth(this.paidCaixaMonths().at(-1)?.month ?? '');
     this.projection.set(null);
     this.show('projection');
-  }
-
-  openBuilderProjection(): void {
-    this.show('builder-projection');
   }
 
   useHistoricalTr(rate: string): void {
@@ -178,6 +259,7 @@ export class Finance implements OnInit {
         feesCents: this.optionalMoney(values.fees, 'projection-fees', 'taxas mensais'),
       };
       const result = await this.api.project(assumptions, values.startMonth, releasedCents);
+      if (this.owner()) saveAssumptions(this.owner(), { monthlyTr: values.monthlyTr, insurance: values.insurance, fees: values.fees });
       this.projection.set({ ...result, assumptions, financing: { ...financing, releasedCents } });
       this.focus('projection-results');
     });
@@ -423,12 +505,16 @@ export class Finance implements OnInit {
   }
 
   private async mutate(success: string, action: () => Promise<void>): Promise<void> {
+    let saved = false;
     await this.runAction('Não foi possível salvar a alteração. Tente novamente.', async () => {
       await action();
+      saved = true;
       this.show('summary');
       this.notice.set(success);
       await this.reload();
     });
+    // Navigation waits for the operation to finish, so the shell is no longer busy.
+    if (saved) this.go({ view: 'summary' }, 'back');
   }
 
   private async runAction(fallback: string, action: () => Promise<void>): Promise<void> {

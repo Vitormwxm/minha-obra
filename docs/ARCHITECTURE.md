@@ -182,6 +182,30 @@ pela CI, sem recompilar na VPS e sem remover volumes. A publicação usa o
 domínio e o certificado da VPS. As credenciais FCM pertencem à etapa de
 notificações.
 
+## Navegação e interface
+
+As telas da área autenticada e do acesso têm endereço próprio por hash, como
+`#/obra/lancamento/2026-05`. Recarregar a página reabre a mesma tela e o
+botão voltar do navegador percorre as telas. No Android, o botão voltar
+percorre o histórico da WebView antes de fechar o app. Endereços de telas
+administrativas não abrem para contas sem esse perfil.
+
+O Início mostra um resumo do financiamento: próximo vencimento em aberto
+(destacado quando em atraso), total pago no período, saldo liberado em relação
+ao valor financiado, meses sem lançamento e a TR mais recente do histórico.
+
+Um novo lançamento pode copiar os pagamentos do último mês anterior que tenha
+pagamentos. As datas passam para o mês escolhido, limitadas ao último dia do
+mês e à data de hoje. A situação não é alterada; a pessoa confere antes de salvar.
+
+As hipóteses de TR, seguro e taxas da última simulação ficam no navegador,
+por conta, como conveniência. Não são registros financeiros, e sair da conta
+as remove do aparelho.
+
+Campos de valor aceitam a digitação livre e são reescritos no formato
+`1.234,56` ao sair do campo. O site acompanha o tema claro ou escuro do
+sistema. O app Android mantém o tema claro da janela, e a WebView segue esse tema.
+
 ## Plano de execução
 
 ### Classificação dos pagamentos à construtora

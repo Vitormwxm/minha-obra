@@ -197,6 +197,18 @@ public final class MainActivity extends Activity {
     }
 
     @Override
+    @SuppressWarnings("deprecation") // enableOnBackInvokedCallback is false in the manifest.
+    public void onBackPressed() {
+        // The web app records each screen as a hash entry; go back through them
+        // before leaving the app.
+        if (webView != null && webView.canGoBack() && isTrustedPage(webView.getUrl())) {
+            webView.goBack();
+            return;
+        }
+        super.onBackPressed();
+    }
+
+    @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (paymentPdfBridge != null) paymentPdfBridge.onActivityResult(requestCode, resultCode, data);

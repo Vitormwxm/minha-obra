@@ -87,7 +87,7 @@
           @if (data.months.length) {
             <p id="ledger-help" class="muted">O traço indica valor desconhecido. Os acumulados somam os pagamentos registrados. A variação compara meses consecutivos concluídos.</p>
             <div class="ledger-scroll" role="region" aria-label="Planilha mensal de pagamentos" tabindex="0">
-              <table class="ledger" role="table" aria-describedby="ledger-help">
+              <table class="ledger payments-ledger" role="table" aria-describedby="ledger-help">
                 <thead role="rowgroup">
                   <tr role="row">
                     <th scope="col" role="columnheader">Mês</th>
@@ -107,11 +107,11 @@
                       <th scope="row" role="rowheader" class="ledger-month">{{ monthLabel(row.month) }}</th>
                       <td role="cell" class="ledger-payer"><span class="mobile-label" aria-hidden="true">CAIXA</span><strong>{{ amount(row.caixaPaidCents) }}</strong><span class="status-tag" [class.active]="row.caixaStatus === 'PAID'" [class.pending]="row.caixaStatus === 'OPEN'" [class.neutral]="row.caixaStatus === 'NO_PAYMENT'">{{ statuses[row.caixaStatus] }}</span></td>
                       <td role="cell" class="ledger-payer"><span class="mobile-label" aria-hidden="true">Construtora</span><strong>{{ amount(row.builderPaidCents) }}</strong><span class="status-tag" [class.active]="row.builderStatus === 'PAID'" [class.pending]="row.builderStatus === 'OPEN'" [class.neutral]="row.builderStatus === 'NO_PAYMENT'">{{ statuses[row.builderStatus] }}</span></td>
-                      <td role="cell"><span class="mobile-label" aria-hidden="true">Total mensal</span>{{ amount(row.monthlyTotalCents) }}</td>
-                      <td role="cell"><span class="mobile-label" aria-hidden="true">CAIXA acumulado</span>{{ amount(row.caixaAccumulatedCents) }}</td>
-                      <td role="cell"><span class="mobile-label" aria-hidden="true">Construtora acumulado</span>{{ amount(row.builderAccumulatedCents) }}</td>
-                      <td role="cell"><span class="mobile-label" aria-hidden="true">Total acumulado</span>{{ amount(row.accumulatedPaidCents) }}</td>
-                      <td role="cell"><span class="mobile-label" aria-hidden="true">Variação mensal</span>{{ amount(row.monthlyVariationCents) }}</td>
+                      <td role="cell" class="ledger-total"><span class="mobile-label" aria-hidden="true">Total mensal</span>{{ amount(row.monthlyTotalCents) }}</td>
+                      <td role="cell" class="ledger-acc"><span class="mobile-label" aria-hidden="true">CAIXA acumulado</span>{{ amount(row.caixaAccumulatedCents) }}</td>
+                      <td role="cell" class="ledger-acc"><span class="mobile-label" aria-hidden="true">Construtora acumulado</span>{{ amount(row.builderAccumulatedCents) }}</td>
+                      <td role="cell" class="ledger-acc"><span class="mobile-label" aria-hidden="true">Total acumulado</span>{{ amount(row.accumulatedPaidCents) }}</td>
+                      <td role="cell" class="ledger-variation"><span class="mobile-label" aria-hidden="true">Variação mensal</span>@switch (trend(row.monthlyVariationCents)) {@case ('up') { <span class="trend up"><span aria-hidden="true">↑</span><span class="visually-hidden">Aumento de</span> {{ amount(row.monthlyVariationCents) }}</span> }@case ('down') { <span class="trend down"><span aria-hidden="true">↓</span><span class="visually-hidden">Redução de</span> {{ amount(-row.monthlyVariationCents!) }}</span> }@default { {{ amount(row.monthlyVariationCents) }} }}</td>
                       <td role="cell" class="ledger-details"><button class="text-button" type="button" (click)="openMonth(row)" [disabled]="busy()" [attr.aria-label]="'Abrir detalhes de ' + monthLabel(row.month)">Detalhes <span aria-hidden="true">→</span></button></td>
                     </tr>
                   }
@@ -138,12 +138,12 @@
       <fieldset class="form-fields" [disabled]="busy()">
         <legend class="form-legend">Dados do contrato</legend>
         <div class="form-grid">
-          <div class="field"><label for="financed">Valor do financiamento</label><input id="financed" formControlName="financed" required inputmode="decimal" maxlength="22" placeholder="R$ 0,00" [attr.aria-invalid]="invalidField() === 'financed'" /></div>
-          <div class="field"><label for="released">Saldo atual liberado pela CAIXA</label><input id="released" formControlName="released" required inputmode="decimal" maxlength="22" placeholder="R$ 0,00" [attr.aria-invalid]="invalidField() === 'released'" /></div>
+          <div class="field"><label for="financed">Valor do financiamento</label><input appMoney id="financed" formControlName="financed" required inputmode="decimal" maxlength="22" placeholder="Ex.: 1.250,00" [attr.aria-invalid]="invalidField() === 'financed'" /></div>
+          <div class="field"><label for="released">Saldo atual liberado pela CAIXA</label><input appMoney id="released" formControlName="released" required inputmode="decimal" maxlength="22" placeholder="Ex.: 1.250,00" [attr.aria-invalid]="invalidField() === 'released'" /></div>
           <div class="field"><label for="nominal">Juros nominais (% ao ano)</label><input id="nominal" formControlName="nominal" required inputmode="decimal" maxlength="10" placeholder="Ex.: 8,25" aria-describedby="nominal-help" [attr.aria-invalid]="invalidField() === 'nominal'" /><small id="nominal-help">Use a taxa nominal do contrato.</small></div>
           <div class="field"><label for="delivery">Previsão de entrega</label><input id="delivery" type="date" formControlName="delivery" required min="1900-01-01" max="2100-12-31" placeholder="AAAA-MM-DD" [attr.aria-invalid]="invalidField() === 'delivery'" /></div>
           <div class="field"><label for="tracking">Início do acompanhamento</label><input id="tracking" type="month" formControlName="tracking" required min="1900-01" max="2100-12" placeholder="AAAA-MM" aria-describedby="tracking-help" [attr.aria-invalid]="invalidField() === 'tracking'" /><small id="tracking-help">Você pode começar agora, mesmo sem lançar os meses anteriores.</small></div>
-          <div class="field"><label for="subsidy">Subsídio habitacional <span>(opcional)</span></label><input id="subsidy" formControlName="subsidy" inputmode="decimal" maxlength="22" placeholder="R$ 0,00" [attr.aria-invalid]="invalidField() === 'subsidy'" /></div>
+          <div class="field"><label for="subsidy">Subsídio habitacional <span>(opcional)</span></label><input appMoney id="subsidy" formControlName="subsidy" inputmode="decimal" maxlength="22" placeholder="Ex.: 1.250,00" [attr.aria-invalid]="invalidField() === 'subsidy'" /></div>
         </div>
       </fieldset>
       <div class="finance-actions form-actions">
@@ -181,6 +181,14 @@
       <fieldset class="form-fields" [disabled]="busy() || confirmingDelete()">
         <legend class="form-legend">Pagamentos efetivamente realizados</legend>
         <p class="muted form-help">Adicione uma linha para cada pagamento. Se houve juros ou multa por atraso, registre quanto desse valor já está incluído no total pago.</p>
+        @if (previousSource(); as source) {
+          <div class="copy-previous">
+            <button class="text-button" type="button" (click)="copyPrevious()">Copiar pagamentos de {{ monthLabel(source.month) }}</button>
+            @if (copiedFrom() === source.month) {
+              <p class="muted" role="status">Pagamentos copiados. Confira datas, valores e a situação antes de salvar.</p>
+            }
+          </div>
+        }
         <div formArrayName="payments" class="payments">
           @for (payment of payments.controls; track payment; let index = $index) {
             <fieldset [formGroupName]="index" class="payment">
@@ -198,8 +206,8 @@
                   </div>
                 }
                 <div class="field"><label [for]="'payment-date-' + index">Data do pagamento</label><input [id]="'payment-date-' + index" type="date" formControlName="paidOn" required min="1900-01-01" [max]="today" placeholder="AAAA-MM-DD" [attr.aria-invalid]="invalidField() === 'payment-date-' + index" /></div>
-                <div class="field"><label [for]="'payment-paid-' + index">Valor pago</label><input [id]="'payment-paid-' + index" formControlName="paid" required inputmode="decimal" maxlength="22" placeholder="R$ 0,00" [attr.aria-invalid]="invalidField() === 'payment-paid-' + index" /></div>
-                <div class="field"><label [for]="'payment-late-' + index">Juros e multa <span>(opcional)</span></label><input [id]="'payment-late-' + index" formControlName="late" inputmode="decimal" maxlength="22" placeholder="R$ 0,00" [attr.aria-invalid]="invalidField() === 'payment-late-' + index" /></div>
+                <div class="field"><label [for]="'payment-paid-' + index">Valor pago</label><input appMoney [id]="'payment-paid-' + index" formControlName="paid" required inputmode="decimal" maxlength="22" placeholder="Ex.: 1.250,00" [attr.aria-invalid]="invalidField() === 'payment-paid-' + index" /></div>
+                <div class="field"><label [for]="'payment-late-' + index">Juros e multa <span>(opcional)</span></label><input appMoney [id]="'payment-late-' + index" formControlName="late" inputmode="decimal" maxlength="22" placeholder="Ex.: 12,50" [attr.aria-invalid]="invalidField() === 'payment-late-' + index" /></div>
               </div>
               <button class="text-button delete-button" type="button" (click)="removePayment(index)" [attr.aria-label]="'Remover pagamento ' + (index + 1)">Remover pagamento</button>
             </fieldset>
@@ -243,12 +251,12 @@
       <fieldset class="form-fields" [disabled]="busy()">
         <legend class="form-legend">Hipóteses mensais</legend>
         <p id="projection-help" class="muted form-help">Use o saldo que já estava liberado antes do primeiro mês simulado. Preencha TR, seguro e taxas para obter o total completo. Informe zero quando essa for a sua hipótese.</p>
-        <div class="form-grid three-fields tr-fields">
+        <div class="form-grid projection-fields tr-fields">
           <div class="field"><label for="projection-start">Primeiro mês</label><input id="projection-start" formControlName="startMonth" type="month" min="1900-01" [max]="financing.expectedDeliveryDate.slice(0, 7)" aria-describedby="projection-help" [attr.aria-invalid]="invalidField() === 'projection-start'" /></div>
-          <div class="field"><label for="projection-balance">Saldo liberado inicial</label><input id="projection-balance" formControlName="openingBalance" inputmode="decimal" maxlength="22" aria-describedby="projection-help" [attr.aria-invalid]="invalidField() === 'projection-balance'" /></div>
+          <div class="field"><label for="projection-balance">Saldo liberado inicial</label><input appMoney id="projection-balance" formControlName="openingBalance" inputmode="decimal" maxlength="22" aria-describedby="projection-help" [attr.aria-invalid]="invalidField() === 'projection-balance'" /></div>
           <div class="field"><label for="projection-tr">TR projetada (% ao mês)</label><input id="projection-tr" formControlName="monthlyTr" inputmode="decimal" maxlength="10" placeholder="Ex.: 0,15" aria-describedby="projection-help" [attr.aria-invalid]="invalidField() === 'projection-tr'" /></div>
-          <div class="field"><label for="projection-insurance">Seguro mensal</label><input id="projection-insurance" formControlName="insurance" inputmode="decimal" maxlength="22" placeholder="R$ 0,00" aria-describedby="projection-help" [attr.aria-invalid]="invalidField() === 'projection-insurance'" /></div>
-          <div class="field"><label for="projection-fees">Taxas mensais</label><input id="projection-fees" formControlName="fees" inputmode="decimal" maxlength="22" placeholder="R$ 0,00" aria-describedby="projection-help" [attr.aria-invalid]="invalidField() === 'projection-fees'" /></div>
+          <div class="field"><label for="projection-insurance">Seguro mensal</label><input appMoney id="projection-insurance" formControlName="insurance" inputmode="decimal" maxlength="22" placeholder="Ex.: 45,00" aria-describedby="projection-help" [attr.aria-invalid]="invalidField() === 'projection-insurance'" /></div>
+          <div class="field"><label for="projection-fees">Taxas mensais</label><input appMoney id="projection-fees" formControlName="fees" inputmode="decimal" maxlength="22" placeholder="Ex.: 25,00" aria-describedby="projection-help" [attr.aria-invalid]="invalidField() === 'projection-fees'" /></div>
         </div>
         @if (recentTr(); as recent) {
           <p class="muted form-help">Última TR no seu histórico: <strong>{{ percent(recent.tr.rate) }}</strong> · {{ trOrigins[recent.tr.origin] }} · {{ monthLabel(recent.month) }}.</p>
@@ -294,9 +302,9 @@
                 <div class="field"><label for="estimate-tr-month">Mês quitado</label><select #trMonth id="estimate-tr-month" formControlName="month" (change)="selectTrMonth(trMonth.value)" [attr.aria-invalid]="invalidField() === 'estimate-tr-month'">
                   @for (month of paidCaixaMonths(); track month.month) { <option [value]="month.month">{{ monthLabel(month.month) }}</option> }
                 </select></div>
-                <div class="field"><label for="estimate-tr-balance">Saldo-base do mês</label><input id="estimate-tr-balance" formControlName="balance" inputmode="decimal" maxlength="22" [attr.aria-invalid]="invalidField() === 'estimate-tr-balance'" /></div>
-                <div class="field"><label for="estimate-tr-insurance">Seguro do mês</label><input id="estimate-tr-insurance" formControlName="insurance" inputmode="decimal" maxlength="22" [attr.aria-invalid]="invalidField() === 'estimate-tr-insurance'" /></div>
-                <div class="field"><label for="estimate-tr-fees">Taxas do mês</label><input id="estimate-tr-fees" formControlName="fees" inputmode="decimal" maxlength="22" [attr.aria-invalid]="invalidField() === 'estimate-tr-fees'" /></div>
+                <div class="field"><label for="estimate-tr-balance">Saldo-base do mês</label><input appMoney id="estimate-tr-balance" formControlName="balance" inputmode="decimal" maxlength="22" [attr.aria-invalid]="invalidField() === 'estimate-tr-balance'" /></div>
+                <div class="field"><label for="estimate-tr-insurance">Seguro do mês</label><input appMoney id="estimate-tr-insurance" formControlName="insurance" inputmode="decimal" maxlength="22" [attr.aria-invalid]="invalidField() === 'estimate-tr-insurance'" /></div>
+                <div class="field"><label for="estimate-tr-fees">Taxas do mês</label><input appMoney id="estimate-tr-fees" formControlName="fees" inputmode="decimal" maxlength="22" [attr.aria-invalid]="invalidField() === 'estimate-tr-fees'" /></div>
               </div>
               <div class="finance-actions tr-fields">
                 <button class="secondary-button" type="submit">Estimar TR</button>

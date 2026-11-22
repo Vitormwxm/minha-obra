@@ -1,20 +1,20 @@
 :host { display: block; }
-.skip-link { position: fixed; left: 16px; top: -80px; z-index: 20; padding: 12px 18px; background: white; border: 2px solid var(--green); border-radius: 8px; }
+.skip-link { position: fixed; left: 16px; top: -80px; z-index: 20; padding: 12px 18px; background: var(--surface); border: 2px solid var(--green); border-radius: 8px; }
 .skip-link:focus { top: 16px; }
 .app-shell { min-height: 100dvh; display: flex; flex-direction: column; }
 .app-header, main, .app-footer { width: min(100% - 64px, 1160px); margin-inline: auto; }
 .app-header { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 1px solid var(--border); }
 .brand { display: inline-flex; align-items: center; gap: 11px; color: var(--heading); text-decoration: none; font-size: 21px; font-weight: 700; letter-spacing: -.6px; white-space: nowrap; }
-.brand-symbol { width: 39px; height: 39px; border-radius: 11px; display: grid; place-items: center; background: var(--green); color: white; }
+.brand-symbol { width: 39px; height: 39px; border-radius: 11px; display: grid; place-items: center; background: var(--green); color: var(--on-green); }
 .brand-symbol svg { width: 27px; height: 27px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .header-account { display: flex; align-items: center; gap: 16px; min-width: 0; }
-.header-name { font-size: 12px; color: var(--muted); max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.header-name { font-size: 13px; color: var(--muted); max-width: 240px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .logout { min-height: 48px; padding-inline: 8px; }
 main { flex: 1; min-width: 0; padding-block: 34px 48px; }
 main:focus, h1:focus { outline: none; }
 
 .login-layout { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(320px, 1fr); border: 1px solid var(--border); border-radius: 22px; overflow: hidden; }
-.intro-copy { display: flex; flex-direction: column; justify-content: center; background: var(--blueprint); color: white; padding: clamp(30px, 6vw, 72px); }
+.intro-copy { display: flex; flex-direction: column; justify-content: center; background: var(--blueprint); color: #fff; padding: clamp(30px, 6vw, 72px); }
 .intro-copy h2 { color: inherit; margin: 0; font-size: clamp(34px, 4.15vw, 58px); line-height: 1.12; letter-spacing: -.06em; max-width: 12ch; }
 .lead { color: #d9ebe2; font-size: 14px; line-height: 1.8; max-width: 40ch; margin: 18px 0 6px; }
 .access-card { display: flex; flex-direction: column; justify-content: center; background: var(--surface); padding: clamp(28px, 5vw, 64px); }
@@ -48,18 +48,23 @@ main:focus, h1:focus { outline: none; }
 .workspace-nav svg { width: 21px; height: 21px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 .workspace-actions { margin-bottom: 16px; }
 .overview-heading { margin-bottom: 22px; }
-.feature-card { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: clamp(20px, 3.5vw, 38px); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 16px; background: white; }
+.feature-card { display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: clamp(20px, 3.5vw, 38px); border: 1px solid var(--border); border-radius: 14px; margin-bottom: 16px; background: var(--surface); }
 .feature-card h2 { font-size: clamp(19px, 2.4vw, 27px); font-weight: 600; letter-spacing: -.035em; line-height: 1.25; margin: 0 0 8px; }
 .feature-card p { font-size: 13px; line-height: 1.65; color: var(--muted); margin: 0; }
 .finance-feature { border-left: 5px solid var(--accent); background: var(--surface-tint); }
 .feature-card button { flex-shrink: 0; }
 .account-settings { max-width: 620px; }
 .account-settings-actions { display: grid; gap: 8px; }
-.account-settings-actions button { justify-content: flex-start; }
+.account-settings-actions button { justify-content: space-between; text-align: left; }
+.account-settings-actions button::after { content: '›'; color: var(--muted); font-size: 20px; line-height: 1; }
 .app-footer { border-top: 1px solid var(--border); min-height: 65px; display: flex; align-items: center; justify-content: space-between; gap: 16px; font-size: 12px; color: var(--muted); }
 .android-app .app-footer { display: none; }
 .android-app .intro-copy { display: none; }
 .android-app .login-layout { display: block; max-width: 540px; margin-inline: auto; }
+@media (min-width: 761px) {
+  /* Center the sign-in card in the space between header and footer. */
+  main:has(> .login-layout) { display: grid; align-content: center; }
+}
 
 @media (max-width: 760px) {
   .app-header, main, .app-footer { width: calc(100% - 36px); }
@@ -76,8 +81,8 @@ main:focus, h1:focus { outline: none; }
   .android-app .access-card { padding: 12px 0; background: transparent; }
   .with-workspace-nav main { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
   .with-workspace-nav .app-footer { display: none; }
-  .workspace-nav { position: fixed; inset: auto 0 0; z-index: 5; margin: 0; padding: 6px 9px calc(6px + env(safe-area-inset-bottom, 0px)); background: white; border: 0; border-top: 1px solid var(--border); }
-  .workspace-nav button { flex: 1 1 0; min-width: 0; min-height: 55px; flex-direction: column; gap: 3px; border: 0; border-radius: 10px; padding: 5px 1px; font-size: 11px; }
+  .workspace-nav { position: fixed; inset: auto 0 0; z-index: 5; margin: 0; padding: 6px 9px calc(6px + env(safe-area-inset-bottom, 0px)); background: var(--surface); border: 0; border-top: 1px solid var(--border); }
+  .workspace-nav button { flex: 1 1 0; min-width: 0; min-height: 55px; flex-direction: column; gap: 3px; border: 0; border-radius: 10px; padding: 5px 1px; font-size: 12px; }
   .workspace-nav button.selected { background: var(--surface-tint); }
   .workspace-nav button:focus-visible { outline-offset: -3px; }
   .feature-card { align-items: stretch; flex-direction: column; }

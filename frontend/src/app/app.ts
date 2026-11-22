@@ -2,6 +2,9 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { AccountsApi, apiMessage } from './accounts-api';
+import {
+  AccessPage, accessHash, FinanceRoute, NavigationMode, parseAccessHash, parseWorkspaceHash, WorkspacePage, WorkspaceRoute, workspaceHash,
+} from './app-route';
 import { ApiFailure, AuthSession, MfaSetup } from './accounts.models';
 import { AccountDeletion } from './account-deletion';
 import { AdminAccounts } from './admin-accounts';
@@ -10,15 +13,17 @@ import { Finance } from './finance';
 import { HomeArt } from './home-art';
 import { NotificationDevice } from './notification-device';
 import { NotificationDeviceControls } from './notification-device-controls';
+import { clearSavedAssumptions } from './projection-assumptions';
+import { FinanceOverview } from './finance-overview';
 import { PublicProjection } from './public-projection';
 import { ReminderPreferences } from './reminder-preferences';
 import { normalizedUsername, OperationKey, passwordProblem, passwordValidator, validUsername } from './security-input';
 
-type WorkspacePage = 'overview' | 'accounts' | 'finance' | 'profile' | 'deletion' | 'deletions' | 'reminders';
 
 @Component({
   selector: 'app-root',
-  imports: [ReactiveFormsModule, AccountDeletion, AdminAccounts, AdminDeletions, Finance, HomeArt, PublicProjection, ReminderPreferences, NotificationDeviceControls],
+  imports: [ReactiveFormsModule, AccountDeletion, AdminAccounts, AdminDeletions, Finance, FinanceOverview, HomeArt, PublicProjection, ReminderPreferences, NotificationDeviceControls],
+  host: { '(window:hashchange)': 'hashChanged()' },
   styleUrl: './app.css',
   templateUrl: './app.html',
 })
@@ -36,6 +41,9 @@ export class App implements OnInit {
   readonly message = signal('');
   readonly notice = signal('');
   readonly page = signal<WorkspacePage>('overview');
+  readonly financeRoute = signal<FinanceRoute>({ view: 'summary' });
+  /** Hashes of the history entries created in this tab, used to tell "back" from new navigation. */
+  private readonly visited: string[] = [location.hash];
   readonly accessPage = signal<'login' | 'register' | 'requested' | 'projection'>('login');
   readonly changingPassword = signal(false);
   readonly showPassword = signal(false);
@@ -89,6 +97,8 @@ export class App implements OnInit {
       } catch (error) {
         if (!(error instanceof HttpErrorResponse && error.status === 401)) throw error;
         this.setSession(null);
+        const page = parseAccessHash(location.hash);
+        if (page && !(this.isAndroidApp && page === 'projection')) this.accessPage.set(page);
       }
     } catch (error) {
       this.message.set(apiMessage(error, 'O servidor não respondeu. Tente novamente em instantes.'));
@@ -126,7 +136,10 @@ export class App implements OnInit {
 
   showAccessPage(page: 'login' | 'register' | 'projection'): void {
     if (this.busy() || (this.isAndroidApp && page === 'projection')) return;
-    this.setAccessPage(page);
+    const hash = page === 'login' ? '' : accessHash(page);
+    if (page === 'login' && this.visited.at(-2) === '') history.back();
+    else if (location.hash !== hash) this.setHash(hash, 'push');
+    else this.setAccessPage(page);
   }
 
   async requestAccount(): Promise<void> {
@@ -275,10 +288,43 @@ export class App implements OnInit {
     this.message.set('Sua sessão terminou. Entre novamente para continuar.');
   }
 
-  showWorkspacePage(page: WorkspacePage): void {
+  showWorkspacePage(page: WorkspacePage, mode: NavigationMode = 'push'): void {
+    this.navigate({ page }, mode);
+  }
+
+  navigate(route: WorkspaceRoute, mode: NavigationMode = 'push'): void {
     if (this.workspaceBusy()) return;
-    this.page.set(page);
-    this.focusTitle();
+    const hash = workspaceHash(route);
+    if (mode === 'back' && this.visited.at(-2) === hash) {
+      history.back();
+    } else if (mode === 'push' && location.hash !== hash) {
+      this.setHash(hash, 'push');
+    } else {
+      this.setHash(hash, 'replace');
+      this.applyRoute(route);
+    }
+  }
+
+  hashChanged(): void {
+    const hash = location.hash;
+    if (this.visited.at(-2) === hash) this.visited.pop();
+    else this.visited.push(hash);
+    // In-page anchors such as the skip link (#conteudo) are not routes.
+    if (hash && !hash.startsWith('#/')) return;
+    const session = this.session();
+    if (!session) {
+      const page = parseAccessHash(hash);
+      if (!this.busy() && !(this.isAndroidApp && page === 'projection')) this.setAccessPage(page ?? 'login');
+      return;
+    }
+    if (session.stage !== 'AUTHENTICATED' || this.recoveryCodes().length) return;
+    const route = this.allowedRoute(parseWorkspaceHash(hash));
+    if (this.workspaceBusy() || !route) {
+      // Keep the address in sync with what is still on screen.
+      this.setHash(workspaceHash({ page: this.page(), finance: this.financeRoute() }), 'replace');
+      return;
+    }
+    this.applyRoute(route);
   }
 
   openPasswordChange(): void {
@@ -294,6 +340,30 @@ export class App implements OnInit {
     this.message.set('');
     this.changingPassword.set(false);
     this.focusTitle();
+  }
+
+  private applyRoute(route: WorkspaceRoute): void {
+    if (this.changingPassword()) this.cancelPasswordChange();
+    this.page.set(route.page);
+    this.financeRoute.set(route.page === 'finance' ? route.finance ?? { view: 'summary' } : { view: 'summary' });
+    this.focusTitle();
+  }
+
+  private allowedRoute(route: WorkspaceRoute | null): WorkspaceRoute | null {
+    const role = this.session()?.user.role;
+    if (!route) return null;
+    if ((route.page === 'accounts' || route.page === 'deletions') && role !== 'ADMIN') return null;
+    if ((route.page === 'deletion' || route.page === 'reminders') && role !== 'USER') return null;
+    return route;
+  }
+
+  private setHash(hash: string, mode: 'push' | 'replace'): void {
+    if (mode === 'push') {
+      location.hash = hash; // hashchange records the entry and applies the page
+      return;
+    }
+    history.replaceState(history.state, '', hash || location.pathname + location.search);
+    this.visited[this.visited.length - 1] = hash;
   }
 
   switchRecoveryMode(): void {
@@ -353,8 +423,10 @@ export class App implements OnInit {
     this.accessPage.set('login');
     this.setSession(session);
     if (session.stage !== 'MFA_SETUP') this.mfaSetup.set(null);
-    this.page.set('overview');
-    this.focusTitle();
+    // A reload or deep link reopens the page in the address; other hashes start at the overview.
+    const route = session.stage === 'AUTHENTICATED' ? this.allowedRoute(parseWorkspaceHash(location.hash)) : null;
+    this.applyRoute(route ?? { page: 'overview' });
+    if (session.stage === 'AUTHENTICATED') this.setHash(workspaceHash(route ?? { page: 'overview' }), 'replace');
   }
 
   private clearSession(): void {
@@ -373,11 +445,14 @@ export class App implements OnInit {
     this.passwordForm.reset();
     this.mfaForm.reset();
     this.page.set('overview');
+    this.financeRoute.set({ view: 'summary' });
+    clearSavedAssumptions();
+    this.setHash('', 'replace');
     this.copied.set('');
     this.focusTitle();
   }
 
-  private setAccessPage(page: 'login' | 'register' | 'requested' | 'projection'): void {
+  private setAccessPage(page: AccessPage | 'requested'): void {
     this.loginForm.reset();
     this.registrationForm.reset();
     this.registrationKey.clear();
